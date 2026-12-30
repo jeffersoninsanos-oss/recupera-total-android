@@ -46,10 +46,10 @@ public final class CarvingEngine {
                 else if("PDF".equals(format) && t5=='%' && t4=='%' && t3=='E' && t2=='O' && t1=='F') done=true;
                 if(done) {
                     listener.onCandidate(new Candidate(format,extension,start,current.toByteArray()));
-                    candidates++; current=null; format=null; extension=null; start=-1;
+                    candidates++; current=null; format=null; extension=null; start=-1; winCount=0;
                 } else if(size>=maxCandidateBytes) {
                     // Candidato truncado é descartado, nunca apresentado como arquivo íntegro.
-                    current=null; format=null; extension=null; start=-1;
+                    current=null; format=null; extension=null; start=-1; winCount=0;
                 }
                 continue;
             }
