@@ -1,10 +1,12 @@
 # RECUPERA TOTAL — Android
 
-Versão 0.5.0 — catálogo local, visualização, compartilhamento e cópias com extensão identificada.
+Versão 0.5.1 — interface de recuperação reorganizada com fluxo por categoria, seleção de origem e resultados.
 
 ## Recursos disponíveis
 - Seleção manual de pastas pelo Android Storage Access Framework.
 - Varredura recursiva de arquivos acessíveis, catálogo e filtros.
+- Tela inicial organizada por quatro áreas principais, com escolha da origem e início automático da análise após selecionar a pasta.
+- Resultados em linhas organizadas com ícones por tipo, seleção individual e filtros por categoria; a categoria de fotos também inclui vídeos.
 - Identificação preliminar por assinaturas binárias e detecção de extensões incompatíveis.
 - Hash SHA-256, exportação manual de cópias e relatório CSV.
 - Visualização de um arquivo selecionado por aplicativo compatível do Android.
@@ -20,23 +22,23 @@ Versão 0.5.0 — catálogo local, visualização, compartilhamento e cópias co
 - O compartilhamento usa o seletor nativo do Android e respeita as permissões concedidas pelo usuário.
 
 ## O que ainda NÃO está implementado
-- A versão 0.4.0 não lê diretamente setores físicos do armazenamento interno Android.
+- A versão atual não lê diretamente setores físicos do armazenamento interno Android.
 - Não recupera automaticamente arquivos apagados da memória do aparelho ou de cartão SD; o carving atual só analisa um arquivo/imagem selecionado pelo usuário.
 - Não reconstrói vídeos MP4 fragmentados nem arquivos parcialmente sobrescritos.
 - Não recupera nomes originais sem evidências correlacionáveis; existe apenas uma base de sugestão.
 - O inspetor ZIP lista entradas, mas ainda não interpreta bancos ou mensagens de WhatsApp.
 - Ainda não há parsers especializados completos para WhatsApp/WhatsApp Business, Android, navegadores ou SQLite.
 - DESMOSAICAR IA ainda não está implementado. Qualquer futura saída generativa será identificada como sintética.
-- ROOT não é solicitado nem ativado. Acesso privilegiado depende de autorização explícita e não garante recuperação.
+- A tela ROOT opcional apenas verifica se já existe acesso `su` após ação explícita do usuário; não instala ROOT nem garante recuperação.
 
 ## Limites técnicos
 Android 10 restringe o acesso a dados privados e blocos físicos. TRIM, criptografia, descarte de chaves e sobrescrita podem tornar os dados irrecuperáveis. O aplicativo nunca deve apresentar uma estimativa como evidência original.
 
 ## Compilação
-O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.4.2. APK debug para testes, não assinado para distribuição pública.
+O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.5.1. APK debug para testes, não assinado para distribuição pública.
 
 
-## Módulo ROOT opcional — 0.4.1 (mantido na 0.4.2)
+## Módulo ROOT opcional (mantido na 0.5.1)
 - Tela própria com consentimento explícito no aparelho.
 - Diagnóstico não destrutivo por `su -c id`, sem instalar ROOT ou modificar o sistema.
 - ROOT ainda não habilita recuperação raw automática; isso depende de implementação e validação posteriores.
@@ -47,7 +49,7 @@ O plano inclui recuperação de fotos e vídeos apagados em imagens/fontes acess
 Esses módulos ainda não estão todos concluídos na versão atual. Cada um será entregue apenas após implementação, testes e indicação transparente de limitações. O app não consegue reconstruir bytes fisicamente substituídos ou descartados por TRIM.
 
 
-## Interface 0.5.0
+## Interface 0.5.1
 - Tela inicial reorganizada em quatro entradas principais: Recuperar áudios, Recuperar fotos, Recuperar mensagens e Arquivos alterados antes de serem deletados.
 - Cada categoria aplica um filtro ao catálogo após o usuário escolher a origem e iniciar a análise.
 - A tela reúne instruções de uso, ferramentas avançadas e ações para visualizar, selecionar, compartilhar e salvar arquivos.
