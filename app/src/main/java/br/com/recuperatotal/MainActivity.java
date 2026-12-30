@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     TextView sub=label("Laboratório local de arquivos • versão 0.3.0",13,false);sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(5),0,dp(18));root.addView(sub);
     info("PRIVACIDADE E CONTROLE","Análise local. Você escolhe a origem, seleciona cada arquivo e define o destino. Os originais não são alterados.");
     section("1 • FONTE DE ANÁLISE");
+    button("Carving de imagem forense (JPEG / PNG / PDF)",v->startActivity(new Intent(this,CarvingActivity.class)));
     button("Selecionar pasta ou cartão SD",v->pick(SRC));
     button("Iniciar varredura de arquivos acessíveis",v->scan());
     section("2 • CATÁLOGO FORENSE");
