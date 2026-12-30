@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
   void ui(){
     ScrollView sc=new ScrollView(this); root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(22),dp(16),dp(28));root.setBackgroundColor(0xfff2f6f4);sc.addView(root);
     TextView title=label("RECUPERA TOTAL",27,true);title.setGravity(Gravity.CENTER);root.addView(title);
-    TextView sub=label("Laboratório local de arquivos • versão 0.3.0",13,false);sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(5),0,dp(18));root.addView(sub);
+    TextView sub=label("Laboratório local de arquivos • versão 0.4.1",13,false);sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(5),0,dp(18));root.addView(sub);
     info("PRIVACIDADE E CONTROLE","Análise local. Você escolhe a origem, seleciona cada arquivo e define o destino. Os originais não são alterados.");
     section("1 • FONTE DE ANÁLISE");
     button("Carving de imagem forense (JPEG / PNG / PDF)",v->startActivity(new Intent(this,CarvingActivity.class)));
@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
     info("Histórico e navegação","Pode catalogar downloads, arquivos exportados e caches acessíveis. Não lê o histórico privado de outros apps nem revela com certeza o modo anônimo.");
     info("Arquivos excluídos","Esta versão não recupera blocos apagados. TRIM, criptografia e sobrescrita podem tornar a recuperação impossível.");
     info("DESMOSAICAR AI","Ainda não incluído. IA só pode estimar detalhes perdidos; não restaura pixels eliminados. Qualquer resultado futuro será identificado como reconstrução.");
-    info("ROOT e segurança","Não solicita nem ativa ROOT. Não quebra bloqueios, criptografia ou permissões do Android.");
+    info("ROOT e segurança","O módulo opcional verifica ROOT somente após confirmação no aparelho. Não instala ROOT, não desbloqueia bootloader e não quebra criptografia ou permissões do Android.");
     setContentView(sc);
   }
   void section(String s){TextView t=label(s,14,true);t.setTextColor(0xff12614c);t.setPadding(0,dp(18),0,dp(7));root.addView(t);}
