@@ -1,0 +1,86 @@
+package br.com.recuperatotal;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import android.database.Cursor;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.*;
+import android.text.*;
+import android.webkit.MimeTypeMap;
+import java.io.*;
+import java.security.MessageDigest;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.concurrent.*;
+
+public class MainActivity extends Activity {
+  static final int SRC=1, DST=2, CSV=3, LIMIT=12000;
+  LinearLayout root, results;
+  TextView status, summary;
+  EditText filter;
+  Uri source, destination, report;
+  final ArrayList<Item> items=new ArrayList<>();
+  final Set<Integer> checked=new HashSet<>();
+  final ExecutorService io=Executors.newSingleThreadExecutor();
+
+  static class Item {
+    Uri uri; String name,mime,type,extCheck,size,date,hash="";
+    Item(Uri u,String n,String m,String t,String e,String s,String d){uri=u;name=n;mime=m;type=t;extCheck=e;size=s;date=d;}
+  }
+
+  public void onCreate(Bundle b){super.onCreate(b);ui();}
+  int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+  TextView label(String s,int z,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(0xff20352e);if(bold)t.setTypeface(null,1);return t;}
+  void ui(){
+    ScrollView sc=new ScrollView(this); root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(22),dp(16),dp(28));root.setBackgroundColor(0xfff2f6f4);sc.addView(root);
+    TextView title=label("RECUPERA TOTAL",27,true);title.setGravity(Gravity.CENTER);root.addView(title);
+    TextView sub=label("Laboratório local de arquivos • versão 0.3.0",13,false);sub.setGravity(Gravity.CENTER);sub.setPadding(0,dp(5),0,dp(18));root.addView(sub);
+    info("PRIVACIDADE E CONTROLE","Análise local. Você escolhe a origem, seleciona cada arquivo e define o destino. Os originais não são alterados.");
+    section("1 • FONTE DE ANÁLISE");
+    button("Selecionar pasta ou cartão SD",v->pick(SRC));
+    button("Iniciar varredura de arquivos acessíveis",v->scan());
+    section("2 • CATÁLOGO FORENSE");
+    summary=label("Nenhuma varredura realizada.",14,true);root.addView(summary);
+    filter=new EditText(this);filter.setSingleLine(true);filter.setHint("Buscar nome, formato ou MIME");root.addView(filter);
+    filter.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int before,int count){render();}public void afterTextChanged(Editable e){}});
+    button("Marcar/desmarcar resultados visíveis",v->toggle());
+    results=new LinearLayout(this);results.setOrientation(1);root.addView(results);
+    section("3 • VERIFICAÇÃO E EXPORTAÇÃO");
+    button("Calcular SHA-256 dos selecionados",v->hashes());
+    button("Escolher destino e exportar cópias",v->pick(DST));
+    button("Salvar relatório CSV",v->pick(CSV));
+    status=label("Pronto. Nenhum arquivo será salvo sem sua escolha.",13,false);status.setPadding(0,dp(14),0,dp(12));root.addView(status);
+    section("4 • LIMITES E MÓDULOS");
+    info("WhatsApp / WhatsApp Business","Analisa somente pastas e mídias que você consiga selecionar. Não acessa automaticamente mensagens, bancos privados ou backups criptografados.");
+    info("Histórico e navegação","Pode catalogar downloads, arquivos exportados e caches acessíveis. Não lê o histórico privado de outros apps nem revela com certeza o modo anônimo.");
+    info("Arquivos excluídos","Esta versão não recupera blocos apagados. TRIM, criptografia e sobrescrita podem tornar a recuperação impossível.");
+    info("DESMOSAICAR AI","Ainda não incluído. IA só pode estimar detalhes perdidos; não restaura pixels eliminados. Qualquer resultado futuro será identificado como reconstrução.");
+    info("ROOT e segurança","Não solicita nem ativa ROOT. Não quebra bloqueios, criptografia ou permissões do Android.");
+    setContentView(sc);
+  }
+  void section(String s){TextView t=label(s,14,true);t.setTextColor(0xff12614c);t.setPadding(0,dp(18),0,dp(7));root.addView(t);}
+  void info(String h,String b){LinearLayout p=new LinearLayout(this);p.setOrientation(1);p.setPadding(dp(12),dp(10),dp(12),dp(10));p.setBackgroundColor(0xffe4eee9);TextView a=label(h,14,true),c=label(b,12,false);c.setPadding(0,dp(4),0,0);p.addView(a);p.addView(c);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(7);root.addView(p,lp);}
+  void button(String s,View.OnClickListener l){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setOnClickListener(l);root.addView(b);}
+  void pick(int request){Intent i=new Intent(request==CSV?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT_TREE);if(request==CSV){i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("text/csv");i.putExtra(Intent.EXTRA_TITLE,"recupera-total-relatorio.csv");}else{i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);}startActivityForResult(i,request);}
+  protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(res!=RESULT_OK||data==null||data.getData()==null)return;Uri u=data.getData();try{getContentResolver().takePersistableUriPermission(u,data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION));}catch(Exception ignored){}if(req==SRC){source=u;status.setText("Origem selecionada. Inicie a varredura.");}else if(req==DST){destination=u;export();}else if(req==CSV){report=u;writeCsv();}}
+  void scan(){if(source==null){toast("Selecione a pasta de origem primeiro.");return;}items.clear();checked.clear();render();status.setText("Varredura em andamento…");io.execute(()->{try{Uri rootDoc=DocumentsContract.buildDocumentUriUsingTree(source,DocumentsContract.getTreeDocumentId(source));walk(rootDoc,0);runOnUiThread(()->{status.setText("Varredura concluída.");render();});}catch(Exception e){runOnUiThread(()->status.setText("Erro na varredura: "+e.getMessage()));}});}
+  void walk(Uri parent,int depth)throws Exception{if(depth>18||items.size()>=LIMIT)return;Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(source,DocumentsContract.getDocumentId(parent));String[] cols={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_LAST_MODIFIED};try(Cursor c=getContentResolver().query(children,cols,null,null,null)){if(c==null)return;while(c.moveToNext()&&items.size()<LIMIT){String id=c.getString(0),name=c.getString(1),mime=c.getString(2);long bytes=c.isNull(3)?-1:c.getLong(3),time=c.isNull(4)?0:c.getLong(4);Uri u=DocumentsContract.buildDocumentUriUsingTree(source,id);if(DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)){walk(u,depth+1);}else{String n=name==null?"sem_nome":name;String type=magic(u,mime);String ext=extensionCheck(n,type);String sz=bytes<0?"n/d":android.text.format.Formatter.formatFileSize(this,bytes);String dt=time<=0?"n/d":new SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.getDefault()).format(new Date(time));items.add(new Item(u,n,mime,type,ext,sz,dt));}}}}
+  String magic(Uri u,String fallback){byte[] b=new byte[32];int n=0;try(InputStream in=getContentResolver().openInputStream(u)){if(in!=null)n=in.read(b);}catch(Exception ignored){}if(n>=3&&(b[0]&255)==255&&(b[1]&255)==216&&(b[2]&255)==255)return "JPEG";if(n>=8&&(b[0]&255)==137&&b[1]=='P'&&b[2]=='N'&&b[3]=='G')return "PNG";if(n>=3&&b[0]=='G'&&b[1]=='I'&&b[2]=='F')return "GIF";if(n>=12&&ascii(b,0,"RIFF")&&ascii(b,8,"WEBP"))return "WEBP";if(n>=8&&ascii(b,4,"ftyp"))return "MP4/MOV";if(n>=4&&b[0]=='%'&&b[1]=='P'&&b[2]=='D'&&b[3]=='F')return "PDF";if(n>=4&&b[0]=='P'&&b[1]=='K'&&b[2]==3&&b[3]==4)return "ZIP/Office";if(n>=3&&ascii(b,0,"ID3"))return "MP3";if(n>=4&&ascii(b,0,"OggS"))return "OGG";if(n>=4&&ascii(b,0,"SQLite"))return "SQLite";if(n>=4&&ascii(b,0,"Rar!"))return "RAR";if(n>=6&&(b[0]&255)==55&&(b[1]&255)==122&&(b[2]&255)==188)return "7-Zip";return fallback==null?"Desconhecido":fallback;}
+  boolean ascii(byte[] b,int p,String s){for(int i=0;i<s.length();i++)if(b[p+i]!=(byte)s.charAt(i))return false;return true;}
+  String extensionCheck(String name,String type){String e=name.contains(".")?name.substring(name.lastIndexOf('.')+1).toLowerCase(Locale.ROOT):"";String expected=type.equals("JPEG")?"jpg/jpeg":type.equals("PNG")?"png":type.equals("PDF")?"pdf":type.equals("MP4/MOV")?"mp4/mov":type.equals("ZIP/Office")?"zip/docx/xlsx/pptx":type.equals("WEBP")?"webp":type.equals("GIF")?"gif":"";if(expected.isEmpty())return "Não verificada";return Arrays.asList(expected.split("/")).contains(e)?"Extensão compatível":"ATENÇÃO: extensão diferente de "+expected;}
+  boolean visible(Item x){String q=filter.getText().toString().trim().toLowerCase(Locale.ROOT);return q.isEmpty()||x.name.toLowerCase(Locale.ROOT).contains(q)||x.type.toLowerCase(Locale.ROOT).contains(q)||(x.mime!=null&&x.mime.toLowerCase(Locale.ROOT).contains(q));}
+  void render(){if(results==null)return;results.removeAllViews();int shown=0;for(int i=0;i<items.size();i++){final int k=i;Item x=items.get(i);if(!visible(x))continue;shown++;CheckBox cb=new CheckBox(this);String d=x.type+" • "+x.size+"\n"+x.extCheck+"\nMIME: "+x.mime+" • "+x.date+(x.hash.isEmpty()?"":"\nSHA-256: "+x.hash);cb.setText(x.name+"\n"+d);cb.setTextSize(12);cb.setChecked(checked.contains(i));cb.setOnCheckedChangeListener((v,on)->{if(on)checked.add(k);else checked.remove(k);summary.setText(items.size()+" arquivos • "+checked.size()+" selecionados");});results.addView(cb);}if(shown==0&&!items.isEmpty())results.addView(label("Nenhum resultado para o filtro.",12,false));summary.setText(items.size()+" arquivos catalogados • "+checked.size()+" selecionados • "+shown+" visíveis");}
+  void toggle(){boolean all=true;for(int i=0;i<items.size();i++)if(visible(items.get(i))&&!checked.contains(i)){all=false;break;}for(int i=0;i<items.size();i++)if(visible(items.get(i))){if(all)checked.remove(i);else checked.add(i);}render();}
+  void hashes(){if(checked.isEmpty()){toast("Marque os arquivos primeiro.");return;}status.setText("Calculando SHA-256…");io.execute(()->{int ok=0;for(int i:new ArrayList<>(checked)){try{MessageDigest md=MessageDigest.getInstance("SHA-256");try(InputStream in=getContentResolver().openInputStream(items.get(i).uri)){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)md.update(b,0,n);}StringBuilder s=new StringBuilder();for(byte b:md.digest())s.append(String.format(Locale.US,"%02x",b&255));items.get(i).hash=s.toString();ok++;}catch(Exception ignored){}}final int done=ok;runOnUiThread(()->{status.setText("SHA-256 calculado em "+done+" arquivo(s).");render();});});}
+  void export(){if(checked.isEmpty()){toast("Selecione arquivos antes de exportar.");return;}status.setText("Exportando cópias…");io.execute(()->{int ok=0,fail=0;for(int i:new ArrayList<>(checked)){try{Item x=items.get(i);Uri parent=DocumentsContract.buildDocumentUriUsingTree(destination,DocumentsContract.getTreeDocumentId(destination));String mime=x.mime==null||x.mime.equals("application/octet-stream")?guessMime(x.name):x.mime;Uri out=DocumentsContract.createDocument(getContentResolver(),parent,mime,safe(x.name));if(out==null)throw new IOException("Não foi possível criar");try(InputStream in=getContentResolver().openInputStream(x.uri);OutputStream os=getContentResolver().openOutputStream(out)){if(in==null||os==null)throw new IOException("Sem acesso");byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)os.write(b,0,n);}ok++;}catch(Exception e){fail++;}}final int a=ok,z=fail;runOnUiThread(()->status.setText("Cópias exportadas: "+a+" • falhas: "+z+". Originais preservados."));});}
+  String guessMime(String n){String e=n.contains(".")?n.substring(n.lastIndexOf('.')+1).toLowerCase(Locale.ROOT):"";String m=MimeTypeMap.getSingleton().getMimeTypeFromExtension(e);return m==null?"application/octet-stream":m;}
+  String safe(String n){return n.replaceAll("[\\\\/:*?\"<>|]","_");}
+  void writeCsv(){io.execute(()->{try(OutputStream os=getContentResolver().openOutputStream(report);OutputStreamWriter w=new OutputStreamWriter(os,"UTF-8")){w.write("nome,tipo_detectado,extensao,mime,tamanho,data_modificacao,sha256\n");for(Item x:items)w.write(csv(x.name)+","+csv(x.type)+","+csv(x.extCheck)+","+csv(x.mime)+","+csv(x.size)+","+csv(x.date)+","+csv(x.hash)+"\n");runOnUiThread(()->status.setText("Relatório CSV salvo."));}catch(Exception e){runOnUiThread(()->status.setText("Falha ao salvar CSV: "+e.getMessage()));}});}
+  String csv(String s){return "\""+(s==null?"":s.replace("\"","\"\""))+"\"";}
+  void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+  protected void onDestroy(){super.onDestroy();io.shutdownNow();}
+}
