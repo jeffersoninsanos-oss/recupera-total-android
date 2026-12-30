@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     section("FERRAMENTAS E RESULTADOS");
     button("Analisar todos os tipos de arquivos",v->{activeCategory="TODOS";if(source==null)pick(SRC);else scan();});
     button("Abrir catálogo completo de resultados",v->{activeCategory="TODOS";showCatalog();});
+    button("Analisar backup ZIP / exportação (somente leitura)",v->startActivity(new Intent(this,BackupArchiveActivity.class)));
     button("Carving de imagem forense (JPEG / PNG / PDF)",v->startActivity(new Intent(this,CarvingActivity.class)));
     button("Módulo ROOT opcional — verificar acesso",v->startActivity(new Intent(this,RootAccessActivity.class)));
     section("ARQUIVOS ENCONTRADOS");
