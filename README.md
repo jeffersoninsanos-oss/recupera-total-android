@@ -1,15 +1,23 @@
 # RECUPERA TOTAL — Android
 
-Versão 0.4.0 — base modular de análise local e carving inicial.
+Versão 0.4.2 — catálogo local, visualização, compartilhamento e cópias com extensão identificada.
 
 ## Recursos disponíveis
 - Seleção manual de pastas pelo Android Storage Access Framework.
 - Varredura recursiva de arquivos acessíveis, catálogo e filtros.
 - Identificação preliminar por assinaturas binárias e detecção de extensões incompatíveis.
 - Hash SHA-256, exportação manual de cópias e relatório CSV.
+- Visualização de um arquivo selecionado por aplicativo compatível do Android.
+- Compartilhamento nativo de vários arquivos selecionados.
+- Criação de cópias em pasta escolhida com extensão sugerida pela assinatura identificada, sem alterar o original.
 - Novo módulo de carving em arquivo/imagem forense selecionado pelo usuário: procura assinaturas JPEG, PNG e PDF, com limite inicial de 512 MB e salvamento em pasta escolhida.
 - Núcleo modular para evidências, assinaturas, sugestão de nomes e inspeção inicial de arquivos ZIP.
 - Nenhum arquivo é enviado para servidores; nenhuma escrita na origem.
+
+## Limitações importantes desta versão
+- A ação “Reconstruir cópias” não recupera dados apagados: ela copia arquivos ainda acessíveis e corrige a extensão somente quando uma assinatura reconhecida permite sugerir um formato.
+- A visualização depende de um aplicativo compatível instalado no Android; formatos desconhecidos podem ser salvos ou compartilhados sem pré-visualização.
+- O compartilhamento usa o seletor nativo do Android e respeita as permissões concedidas pelo usuário.
 
 ## O que ainda NÃO está implementado
 - A versão 0.4.0 não lê diretamente setores físicos do armazenamento interno Android.
@@ -25,10 +33,10 @@ Versão 0.4.0 — base modular de análise local e carving inicial.
 Android 10 restringe o acesso a dados privados e blocos físicos. TRIM, criptografia, descarte de chaves e sobrescrita podem tornar os dados irrecuperáveis. O aplicativo nunca deve apresentar uma estimativa como evidência original.
 
 ## Compilação
-O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.4.0. APK debug para testes, não assinado para distribuição pública.
+O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.4.2. APK debug para testes, não assinado para distribuição pública.
 
 
-## Módulo ROOT opcional — 0.4.1
+## Módulo ROOT opcional — 0.4.1 (mantido na 0.4.2)
 - Tela própria com consentimento explícito no aparelho.
 - Diagnóstico não destrutivo por `su -c id`, sem instalar ROOT ou modificar o sistema.
 - ROOT ainda não habilita recuperação raw automática; isso depende de implementação e validação posteriores.
