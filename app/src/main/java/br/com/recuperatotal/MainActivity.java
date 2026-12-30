@@ -55,6 +55,8 @@ public class MainActivity extends Activity {
     button("Escolher destino e exportar cópias",v->pick(DST));
     button("Salvar relatório CSV",v->pick(CSV));
     status=label("Pronto. Nenhum arquivo será salvo sem sua escolha.",13,false);status.setPadding(0,dp(14),0,dp(12));root.addView(status);
+    section("4 • MÓDULOS AVANÇADOS");
+    button("Módulo ROOT opcional — verificar acesso",v->startActivity(new Intent(this,RootAccessActivity.class)));
     section("4 • LIMITES E MÓDULOS");
     info("WhatsApp / WhatsApp Business","Analisa somente pastas e mídias que você consiga selecionar. Não acessa automaticamente mensagens, bancos privados ou backups criptografados.");
     info("Histórico e navegação","Pode catalogar downloads, arquivos exportados e caches acessíveis. Não lê o histórico privado de outros apps nem revela com certeza o modo anônimo.");
