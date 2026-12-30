@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
     results=new LinearLayout(this);results.setOrientation(1);root.addView(results);
     section("AÇÕES COM OS SELECIONADOS");
     button("Salvar cópias em uma pasta escolhida",v->{destinationAction=0;pick(DST);});
-    button("Reconstruir cópias com extensão identificada",v->chooseReconstructionDestination());
+    button("Corrigir extensões e reconstruir cópias dos arquivos selecionados",v->chooseReconstructionDestination());
     button("Calcular integridade SHA-256",v->hashes());
     button("Exportar relatório CSV",v->pick(CSV));
     scanProgress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);scanProgress.setIndeterminate(true);scanProgress.setVisibility(View.GONE);root.addView(scanProgress);
@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
     info("Análise local","O aplicativo trabalha com os arquivos e pastas que você autorizar. Os originais não são alterados.");
     info("Mensagens e WhatsApp","É possível analisar exportações, mídias, backups e pastas acessíveis. O Android não libera automaticamente bancos privados ou backups criptografados.");
     info("Arquivos excluídos","A busca por arquivos acessíveis não equivale à recuperação física de dados apagados. TRIM, criptografia e sobrescrita podem impedir a recuperação.");
-    info("Nomes e extensões antigas","Uma extensão incompatível pode ser detectada pela assinatura. O nome anterior só pode ser confirmado quando houver metadados, registros, backup ou outro vestígio.");
+    info("Nomes e extensões antigas","O aplicativo compara a assinatura interna com a extensão atual em todos os formatos reconhecidos. A reconstrução cria uma cópia com a extensão recomendada, preservando o original. A extensão histórica exata e o nome antigo só podem ser confirmados por metadados, registros ou backup.");
     info("ROOT opcional","A verificação não instala ROOT nem desbloqueia o aparelho. Nenhuma operação destrutiva será executada sem autorização específica.");
     setContentView(sc);
   }
@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
     if(!text)return false;
     String t=x.type.toLowerCase(Locale.ROOT),m=x.mime==null?"":x.mime.toLowerCase(Locale.ROOT),n=x.name.toLowerCase(Locale.ROOT);
     if(activeCategory.equals("AUDIOS"))return t.contains("audio")||t.equals("mp3")||t.equals("ogg")||t.equals("opus")||t.equals("wav")||t.equals("m4a")||m.startsWith("audio/");
-    if(activeCategory.equals("FOTOS"))return t.equals("jpeg")||t.equals("png")||t.equals("gif")||t.equals("webp")||t.equals("heic")||t.equals("bmp")||t.equals("mp4/mov")||m.startsWith("image/")||m.startsWith("video/");
+    if(activeCategory.equals("FOTOS"))return t.equals("jpeg")||t.equals("png")||t.equals("gif")||t.equals("webp")||t.equals("heif/heic")||t.equals("bmp")||t.equals("tiff")||t.equals("iso-bmff/mp4")||t.equals("quicktime")||t.equals("3gp")||t.equals("avi")||m.startsWith("image/")||m.startsWith("video/");
     if(activeCategory.equals("MENSAGENS"))return n.contains("whatsapp")||n.contains("msgstore")||n.contains("chat")||n.contains("backup")||m.startsWith("text/")||m.contains("sqlite")||t.equals("sqlite")||n.endsWith(".crypt")||n.endsWith(".txt");
     if(activeCategory.equals("ALTERADOS"))return x.extCheck.startsWith("ATENÇÃO")||!n.contains(".");
     return true;
