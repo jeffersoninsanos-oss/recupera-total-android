@@ -2,6 +2,8 @@
     <application
         android:allowBackup="false"
         android:label="RECUPERA TOTAL"
+        android:icon="@drawable/ic_recupera_total"
+        android:roundIcon="@drawable/ic_recupera_total"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".BackupArchiveActivity" android:exported="false" />
         <activity android:name=".CarvingActivity" android:exported="false" />
