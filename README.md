@@ -1,6 +1,6 @@
 # RECUPERA TOTAL — Android
 
-Versão 0.5.1 — interface de recuperação reorganizada com fluxo por categoria, seleção de origem e resultados.
+Versão 0.5.2 — interface de recuperação reorganizada com fluxo por categoria, seleção de origem e resultados.
 
 ## Recursos disponíveis
 - Seleção manual de pastas pelo Android Storage Access Framework.
@@ -35,7 +35,7 @@ Versão 0.5.1 — interface de recuperação reorganizada com fluxo por categori
 Android 10 restringe o acesso a dados privados e blocos físicos. TRIM, criptografia, descarte de chaves e sobrescrita podem tornar os dados irrecuperáveis. O aplicativo nunca deve apresentar uma estimativa como evidência original.
 
 ## Compilação
-O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.5.1. APK debug para testes, não assinado para distribuição pública.
+O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.5.2. APK debug para testes, não assinado para distribuição pública.
 
 
 ## Módulo ROOT opcional (mantido na 0.5.1)
@@ -49,8 +49,15 @@ O plano inclui recuperação de fotos e vídeos apagados em imagens/fontes acess
 Esses módulos ainda não estão todos concluídos na versão atual. Cada um será entregue apenas após implementação, testes e indicação transparente de limitações. O app não consegue reconstruir bytes fisicamente substituídos ou descartados por TRIM.
 
 
-## Interface 0.5.1
+## Auditoria de recursos comerciais
+Consulte [AUDITORIA_RECURSOS_CONCORRENTES.md](docs/AUDITORIA_RECURSOS_CONCORRENTES.md) para a comparação documentada de recursos pagos, limites técnicos e roteiro de implementação.
+
+## Interface 0.5.2
 - Tela inicial reorganizada em quatro entradas principais: Recuperar áudios, Recuperar fotos, Recuperar mensagens e Arquivos alterados antes de serem deletados.
 - Cada categoria aplica um filtro ao catálogo após o usuário escolher a origem e iniciar a análise.
 - A tela reúne instruções de uso, ferramentas avançadas e ações para visualizar, selecionar, compartilhar e salvar arquivos.
 - As categorias organizam arquivos acessíveis; não representam garantia de recuperação de dados fisicamente apagados.
+
+
+## Ferramenta de backup 0.5.2
+- Inventário somente leitura de arquivos ZIP/exports escolhidos pelo usuário, com lista de entradas, pastas e tamanhos declarados (limite de 10.000 entradas). Não extrai nem descriptografa conteúdo.
