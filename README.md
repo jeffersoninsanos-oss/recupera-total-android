@@ -1,6 +1,6 @@
 # RECUPERA TOTAL — Android
 
-Versão 0.4.2 — catálogo local, visualização, compartilhamento e cópias com extensão identificada.
+Versão 0.5.0 — catálogo local, visualização, compartilhamento e cópias com extensão identificada.
 
 ## Recursos disponíveis
 - Seleção manual de pastas pelo Android Storage Access Framework.
@@ -45,3 +45,10 @@ O GitHub Actions compila o APK debug em cada push nas branches configuradas ou m
 O plano inclui recuperação de fotos e vídeos apagados em imagens/fontes acessíveis, análise de arquivos parcialmente sobrescritos, reconstrução de nomes por evidências, restauração de extensões, parsers de backups/WhatsApp/WhatsApp Business, artefatos de navegadores e módulo DESMOSAICAR IA local com saída sintética identificada.
 
 Esses módulos ainda não estão todos concluídos na versão atual. Cada um será entregue apenas após implementação, testes e indicação transparente de limitações. O app não consegue reconstruir bytes fisicamente substituídos ou descartados por TRIM.
+
+
+## Interface 0.5.0
+- Tela inicial reorganizada em quatro entradas principais: Recuperar áudios, Recuperar fotos, Recuperar mensagens e Arquivos alterados antes de serem deletados.
+- Cada categoria aplica um filtro ao catálogo após o usuário escolher a origem e iniciar a análise.
+- A tela reúne instruções de uso, ferramentas avançadas e ações para visualizar, selecionar, compartilhar e salvar arquivos.
+- As categorias organizam arquivos acessíveis; não representam garantia de recuperação de dados fisicamente apagados.
