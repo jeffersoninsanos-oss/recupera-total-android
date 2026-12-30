@@ -26,3 +26,14 @@ Android 10 restringe o acesso a dados privados e blocos físicos. TRIM, criptogr
 
 ## Compilação
 O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.4.0. APK debug para testes, não assinado para distribuição pública.
+
+
+## Módulo ROOT opcional — 0.4.1
+- Tela própria com consentimento explícito no aparelho.
+- Diagnóstico não destrutivo por `su -c id`, sem instalar ROOT ou modificar o sistema.
+- ROOT ainda não habilita recuperação raw automática; isso depende de implementação e validação posteriores.
+
+## Escopo de desenvolvimento completo
+O plano inclui recuperação de fotos e vídeos apagados em imagens/fontes acessíveis, análise de arquivos parcialmente sobrescritos, reconstrução de nomes por evidências, restauração de extensões, parsers de backups/WhatsApp/WhatsApp Business, artefatos de navegadores e módulo DESMOSAICAR IA local com saída sintética identificada.
+
+Esses módulos ainda não estão todos concluídos na versão atual. Cada um será entregue apenas após implementação, testes e indicação transparente de limitações. O app não consegue reconstruir bytes fisicamente substituídos ou descartados por TRIM.
