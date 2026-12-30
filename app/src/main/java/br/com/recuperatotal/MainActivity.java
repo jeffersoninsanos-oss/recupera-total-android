@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     sourceInfo=label(sourceLabel,12,false);sourceInfo.setPadding(0,dp(4),0,dp(7));sourcePanel.addView(sourceInfo);
     Button sourceButton=new Button(this);sourceButton.setText("Escolher pasta / cartão SD");sourceButton.setAllCaps(false);sourceButton.setOnClickListener(v->pick(SRC));sourcePanel.addView(sourceButton);
     root.addView(sourcePanel);
-    TextView welcome=label("O que você deseja recuperar?",21,true);welcome.setPadding(0,dp(22),0,dp(4));root.addView(welcome);
+    TextView welcome=label("Restaure extensões alteradas e nomes modificados",21,true);welcome.setPadding(0,dp(22),0,dp(4));root.addView(welcome);
     TextView helper=label("Escolha uma categoria. Depois selecione a origem, analise os resultados e marque o que deseja visualizar ou salvar.",13,false);helper.setTextColor(0xff52665e);helper.setPadding(0,0,0,dp(14));root.addView(helper);
     categoryCard("♫","RECUPERAR ÁUDIOS","Músicas, gravações, mensagens de voz e áudios compatíveis","AUDIOS",0xffe7f2ff);
     categoryCard("▣","RECUPERAR FOTOS","Fotos, vídeos, imagens, miniaturas e formatos reconhecidos","FOTOS",0xfffff0dc);
