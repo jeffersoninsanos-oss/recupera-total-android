@@ -1,27 +1,28 @@
 # RECUPERA TOTAL — Android
 
-Versão 0.3.0 — ferramenta local de inventário forense e preservação de arquivos para Android 10+.
+Versão 0.4.0 — base modular de análise local e carving inicial.
 
-## Recursos desta compilação
-- Seleção manual de pasta de origem pelo seletor oficial do Android (SAF).
-- Varredura recursiva de diretórios acessíveis, limitada a 12.000 arquivos e 18 níveis.
-- Identificação de formatos por assinaturas internas (Magic Bytes), independente do nome/extensão.
-- Detecção preliminar de extensão incompatível com o conteúdo.
-- Catálogo com nome, tipo detectado, MIME, tamanho e data de modificação.
-- Filtro, seleção manual e seleção dos resultados visíveis.
-- Hash SHA-256 para verificar integridade.
-- Exportação de cópias para destino escolhido pelo usuário.
-- Relatório CSV.
-- Processamento local: nenhum arquivo é enviado a servidor.
+## Recursos disponíveis
+- Seleção manual de pastas pelo Android Storage Access Framework.
+- Varredura recursiva de arquivos acessíveis, catálogo e filtros.
+- Identificação preliminar por assinaturas binárias e detecção de extensões incompatíveis.
+- Hash SHA-256, exportação manual de cópias e relatório CSV.
+- Novo módulo de carving em arquivo/imagem forense selecionado pelo usuário: procura assinaturas JPEG, PNG e PDF, com limite inicial de 512 MB e salvamento em pasta escolhida.
+- Núcleo modular para evidências, assinaturas, sugestão de nomes e inspeção inicial de arquivos ZIP.
+- Nenhum arquivo é enviado para servidores; nenhuma escrita na origem.
 
-## Limitações técnicas
-Esta versão não faz recuperação física de blocos apagados. Ela cataloga arquivos ainda acessíveis pelas pastas que o usuário autorizou. Não contorna criptografia, bloqueios, permissões do Android ou isolamento de dados privados de aplicativos.
+## O que ainda NÃO está implementado
+- A versão 0.4.0 não lê diretamente setores físicos do armazenamento interno Android.
+- Não recupera automaticamente arquivos apagados da memória do aparelho ou de cartão SD; o carving atual só analisa um arquivo/imagem selecionado pelo usuário.
+- Não reconstrói vídeos MP4 fragmentados nem arquivos parcialmente sobrescritos.
+- Não recupera nomes originais sem evidências correlacionáveis; existe apenas uma base de sugestão.
+- O inspetor ZIP lista entradas, mas ainda não interpreta bancos ou mensagens de WhatsApp.
+- Ainda não há parsers especializados completos para WhatsApp/WhatsApp Business, Android, navegadores ou SQLite.
+- DESMOSAICAR IA ainda não está implementado. Qualquer futura saída generativa será identificada como sintética.
+- ROOT não é solicitado nem ativado. Acesso privilegiado depende de autorização explícita e não garante recuperação.
 
-WhatsApp e WhatsApp Business: é possível analisar pastas e mídias que o usuário consiga selecionar. Não há leitura automática de mensagens, bancos privados ou backups criptografados. Histórico privado de navegadores e modo anônimo não são acessíveis automaticamente.
+## Limites técnicos
+Android 10 restringe o acesso a dados privados e blocos físicos. TRIM, criptografia, descarte de chaves e sobrescrita podem tornar os dados irrecuperáveis. O aplicativo nunca deve apresentar uma estimativa como evidência original.
 
-DESMOSAICAR AI, análise de bancos SQLite, parsers especializados de artefatos Android, carving de imagens e recuperação de partições ainda não estão implementados nesta versão. IA não recupera fielmente pixels removidos por mosaico; só pode gerar estimativas identificadas como reconstrução.
-
-ROOT não é solicitado. Mesmo com ROOT, TRIM, criptografia e sobrescrita podem impedir recuperação. O app não ativa ROOT nem altera o aparelho.
-
-## Compilar
-O GitHub Actions compila automaticamente em cada push na branch main/master ou manualmente pela aba Actions. Baixe o artefato `recupera-total-android-v0.3.0`, extraia o ZIP e instale `app-debug.apk`. É um APK de teste, não uma versão assinada para publicação.
+## Compilação
+O GitHub Actions compila o APK debug em cada push nas branches configuradas ou manualmente. Artefato: recupera-total-android-v0.4.0. APK debug para testes, não assinado para distribuição pública.
